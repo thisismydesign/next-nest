@@ -8,7 +8,7 @@ export default defineConfig({
   reporter: process.env.CI ? 'github' : 'list',
   use: { baseURL, trace: 'retain-on-failure' },
   webServer: {
-    command: 'pnpm start:prod',
+    command: 'NODE_ENV=test node dist/main',
     url: baseURL,
     reuseExistingServer: !process.env.CI,
   },
