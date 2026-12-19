@@ -12,10 +12,25 @@ export class GoogleStrategy extends PassportStrategy(Strategy, 'google') {
     config: ConfigService,
     private users: UsersService,
   ) {
+    const useMock = config.get<string>('NODE_ENV') !== 'production';
+    const origin =
+      config.get<string>('MOCKATOO_URL') ??
+      'https://app.mockatoo.globalunderdog.com';
     super({
-      clientID: config.getOrThrow<string>('OAUTH_GOOGLE_ID'),
-      clientSecret: config.getOrThrow<string>('OAUTH_GOOGLE_SECRET'),
-      callbackURL: config.getOrThrow<string>('OAUTH_GOOGLE_REDIRECT_URL'),
+      clientID: useMock
+        ? 'mockatoo'
+        : config.getOrThrow<string>('OAUTH_GOOGLE_ID'),
+      clientSecret: useMock
+        ? 'mockatoo-secret'
+        : config.getOrThrow<string>('OAUTH_GOOGLE_SECRET'),
+      callbackURL:
+        config.get<string>('OAUTH_GOOGLE_REDIRECT_URL') ??
+        'http://localhost:3000/auth/google/redirect',
+      authorizationURL: useMock
+        ? `${origin}/google/o/oauth2/v2/auth`
+        : undefined,
+      tokenURL: useMock ? `${origin}/google/token` : undefined,
+      userProfileURL: useMock ? `${origin}/google/v1/userinfo` : undefined,
       scope: ['email', 'profile'],
       store: oauthState(config),
     });

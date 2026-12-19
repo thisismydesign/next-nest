@@ -12,9 +12,9 @@ export const configSchema = z
     JWT_EXPIRES_IN: z
       .string()
       .regex(/^\d+\s*[a-z]+$/i, 'needs a unit, e.g. 10d'),
-    OAUTH_GOOGLE_ID: z.string().min(1),
-    OAUTH_GOOGLE_SECRET: z.string().min(1),
-    OAUTH_GOOGLE_REDIRECT_URL: z.url(),
+    OAUTH_GOOGLE_ID: z.string().min(1).optional(),
+    OAUTH_GOOGLE_SECRET: z.string().min(1).optional(),
+    OAUTH_GOOGLE_REDIRECT_URL: z.url().optional(),
     OAUTH_COGNITO_ID: z.string().min(1),
     OAUTH_COGNITO_SECRET: z.string().min(1),
     OAUTH_COGNITO_REDIRECT_URL: z.url(),
@@ -25,4 +25,12 @@ export const configSchema = z
     (config) =>
       config.NODE_ENV !== 'production' || config.JWT_SECRET.length >= 32,
     { path: ['JWT_SECRET'], message: 'needs 32+ characters in production' },
+  )
+  .refine(
+    (config) =>
+      config.NODE_ENV !== 'production' ||
+      (config.OAUTH_GOOGLE_ID !== undefined &&
+        config.OAUTH_GOOGLE_SECRET !== undefined &&
+        config.OAUTH_GOOGLE_REDIRECT_URL !== undefined),
+    { path: ['OAUTH_GOOGLE_ID'], message: 'required in production' },
   );

@@ -53,7 +53,11 @@ jobs:
       - run: pnpm typeorm migration:run && pnpm cli seed
       - name: Migrations match the entities
         run: pnpm typeorm migration:generate --check src/server/migration/Drift
-      - run: pnpm e2e
+      - name: Browser sign-in tests
+        env:
+          MOCKATOO_TEST_EMAIL: ${{ secrets.MOCKATOO_TEST_EMAIL }}
+          MOCKATOO_TEST_PASSWORD: ${{ secrets.MOCKATOO_TEST_PASSWORD }}
+        run: pnpm e2e
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
