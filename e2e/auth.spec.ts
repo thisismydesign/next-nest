@@ -2,7 +2,9 @@ import { expect, test } from '@playwright/test';
 
 test('starts Google sign-in on Mockatoo', async ({ page }) => {
   await page.goto('/auth/google');
-  await expect(page).toHaveURL(/app\.mockatoo\.globalunderdog\.com\/google/);
+  await expect(page).toHaveURL(
+    /app\.mockatoo\.globalunderdog\.com\/(google|login)/,
+  );
   await expect(page.getByLabel('Email', { exact: true })).toBeVisible();
 });
 

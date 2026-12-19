@@ -1,7 +1,11 @@
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { PassportStrategy } from '@nestjs/passport';
-import { Profile, Strategy } from 'passport-google-oauth20';
+import {
+  Profile,
+  Strategy,
+  type StrategyOptions,
+} from 'passport-google-oauth20';
 
 import { UsersService } from '../users/users.service.js';
 import { oauthState } from './oauth-state.js';
@@ -16,7 +20,9 @@ export class GoogleStrategy extends PassportStrategy(Strategy, 'google') {
     const origin =
       config.get<string>('MOCKATOO_URL') ??
       'https://app.mockatoo.globalunderdog.com';
-    super({
+    const options: StrategyOptions & {
+      userProfileFormat?: string;
+    } = {
       clientID: useMock
         ? 'mockatoo'
         : config.getOrThrow<string>('OAUTH_GOOGLE_ID'),
@@ -31,9 +37,11 @@ export class GoogleStrategy extends PassportStrategy(Strategy, 'google') {
         : undefined,
       tokenURL: useMock ? `${origin}/google/token` : undefined,
       userProfileURL: useMock ? `${origin}/google/v1/userinfo` : undefined,
+      userProfileFormat: useMock ? 'openid' : undefined,
       scope: ['email', 'profile'],
       store: oauthState(config),
-    });
+    };
+    super(options);
   }
 
   validate(_accessToken: string, _refreshToken: string, profile: Profile) {
